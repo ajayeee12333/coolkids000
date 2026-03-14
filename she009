@@ -1,0 +1,9 @@
+local a = require(game.Players.LocalPlayer.Character.CharacterScript.CharacterActions)
+local oldSprint = a.Sprint
+a.Sprint = function(self, ...)
+    self.State.Stamina = math.huge
+    self.State.CanSprint = true
+    if oldSprint then
+        return oldSprint(self, ...)
+    end
+end
