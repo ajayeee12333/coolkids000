@@ -1,9 +1,37 @@
-local a = require(game.Players.LocalPlayer.Character.CharacterScript.CharacterActions)
-local oldSprint = a.Sprint
-a.Sprint = function(self, ...)
-    self.State.Stamina = math.huge
-    self.State.CanSprint = true
-    if oldSprint then
-        return oldSprint(self, ...)
-    end
+local player = game.Players.LocalPlayer
+local character = player.Character or player.CharacterAdded:Wait()
+local humanoid = character:WaitForChild("Humanoid")
+
+local stamina = 1000
+local maxStamina = 1000
+local sprinting = false
+
+local normalSpeed = 16
+local sprintSpeed = 32
+
+local UIS = game:GetService("UserInputService")
+
+UIS.InputBegan:Connect(function(input, processed)
+	if processed then return end
+	if input.KeyCode == Enum.KeyCode.LeftShift then
+		sprinting = true
+	end
+end)
+
+UIS.InputEnded:Connect(function(input)
+	if input.KeyCode == Enum.KeyCode.LeftShift then
+		sprinting = false
+	end
+end)
+
+while true do
+	task.wait(0.1)
+
+	if sprinting and stamina > 0 then
+		humanoid.WalkSpeed = sprintSpeed
+		stamina = math.max(stamina - 1, 0)
+	else
+		humanoid.WalkSpeed = normalSpeed
+		stamina = math.min(stamina + 5, maxStamina)
+	end
 end
